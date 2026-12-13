@@ -204,3 +204,11 @@ test.describe('Recipe Box page', () => {
     await expect(page.locator('#step2')).not.toHaveClass(/collapsed/);
   });
 });
+
+test('the two pages link to each other', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.getByRole('link', { name: /Recipe Box/ }).click();
+  await expect(page).toHaveURL(/box\.html$/);
+  await page.getByRole('link', { name: /Recipe Snap/ }).click();
+  await expect(page).toHaveURL(/index\.html$/);
+});
