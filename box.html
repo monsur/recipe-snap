@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Box</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        :root {
+            /* Clean, minimal palette */
+            --bg: #FAFAFA;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text: #111827;
+            --text-light: #6B7280;
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --shadow: rgba(0, 0, 0, 0.1);
+
+            /* Typography */
+            --font: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-family: var(--font);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        /* Steps container */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Step card */
+        .step {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 1px 3px var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .step:hover {
+            box-shadow: 0 4px 12px var(--shadow);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        /* Step header with tinted background */
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.02) 0%, rgba(37, 99, 235, 0.05) 100%);
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .step-header:hover {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.04) 0%, rgba(37, 99, 235, 0.08) 100%);
+        }
+
+        /* Collapsed state - muted colors */
+        .step.collapsed .step-header {
+            background: linear-gradient(135deg, rgba(107, 114, 128, 0.02) 0%, rgba(107, 114, 128, 0.04) 100%);
+        }
+
+        .step.collapsed .step-header:hover {
+            background: linear-gradient(135deg, rgba(107, 114, 128, 0.04) 0%, rgba(107, 114, 128, 0.06) 100%);
+        }
+
+        .step.collapsed .step-number {
+            background: var(--text-light);
+        }
+
+        .step.collapsed h2 {
+            color: var(--text-light);
+        }
+
+        .step-collapse-arrow {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-light);
+            stroke-width: 2.5;
+            transition: transform 0.3s ease, stroke 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .step:not(.collapsed) .step-collapse-arrow {
+            stroke: var(--primary);
+        }
+
+        .step.collapsed .step-collapse-arrow {
+            transform: rotate(-90deg);
+            stroke: var(--text-light);
+        }
+
+        /* Step content area */
+        .step-content {
+            padding: 1.5rem 2rem 2rem 2rem;
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .step.collapsed .step-content {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        /* Step number badge */
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-family: var(--font);
+            font-size: 1.25rem;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .step h2 {
+            font-family: var(--font);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+            transition: color 0.2s ease;
+        }
+
+        .step p {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Form elements */
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.875rem;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            background: var(--surface);
+            transition: all 0.2s ease;
+            margin-bottom: 0.75rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .help-text a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .help-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Advanced options collapsible section */
+        .advanced-options {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .advanced-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 0.5rem 0;
+            user-select: none;
+        }
+
+        .advanced-toggle:hover .advanced-title {
+            color: var(--primary);
+        }
+
+        .advanced-title {
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+
+        .advanced-chevron {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-light);
+            transition: transform 0.2s ease;
+        }
+
+        .advanced-options.open .advanced-chevron {
+            transform: rotate(180deg);
+        }
+
+        .advanced-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .advanced-options.open .advanced-content {
+            max-height: 600px;
+        }
+
+        .advanced-content-inner {
+            padding-top: 1rem;
+        }
+
+        textarea.prompt-editor {
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Clear data section */
+        .clear-data-section {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .clear-data-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #DC2626;
+            font-size: 0.875rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            padding: 0.5rem 0;
+        }
+
+        .clear-data-link:hover {
+            color: #B91C1C;
+            text-decoration: underline;
+        }
+
+        .clear-icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* Upload options */
+        .upload-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-option-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 2rem 1rem;
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .upload-option-btn:hover {
+            border-color: var(--primary);
+            background: var(--surface);
+            color: var(--primary);
+        }
+
+        .upload-option-btn:hover .upload-option-icon {
+            stroke: var(--primary);
+        }
+
+        .upload-option-icon {
+            width: 40px;
+            height: 40px;
+            stroke: var(--text-light);
+            stroke-width: 2;
+            transition: all 0.2s ease;
+        }
+
+        /* Image preview grid (placeholder) */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(72px, 80px));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            background: var(--bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 1.5rem;
+            font-weight: 500;
+            overflow: hidden;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item-delete {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: rgba(220, 38, 38, 0.9);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+            padding: 0;
+        }
+
+        .preview-item-delete:hover {
+            background: rgba(185, 28, 28, 1);
+        }
+
+        .preview-item-delete svg {
+            width: 14px;
+            height: 14px;
+            stroke: white;
+            stroke-width: 2.5;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(37, 99, 235, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Download section placeholder */
+        .download-placeholder {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 2px dashed var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .download-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            stroke: var(--text-light);
+            stroke-width: 2;
+        }
+
+        .download-placeholder .text {
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+
+        /* Editor placeholder */
+        .editor-placeholder {
+            width: 100%;
+            min-height: 200px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        .editor-placeholder:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: var(--surface);
+        }
+
+        /* Buttons */
+        button {
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-top: 0.75rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .reset-container {
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem 0 2rem;
+        }
+
+        .btn-reset {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 0.875rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--text-light);
+            color: var(--text);
+        }
+
+        .btn-reset svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+
+        /* Button group */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Status message */
+        .status {
+            padding: 0.875rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #15803d;
+            font-size: 0.875rem;
+        }
+
+        .status-icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            body {
+                padding: 1rem;
+            }
+
+            .step-header {
+                padding: 1.25rem 1.5rem;
+            }
+
+            .step-content {
+                padding: 1.25rem 1.5rem 1.5rem 1.5rem;
+            }
+
+            /* Side by side, and compact, so they don't fill the screen */
+            .upload-options {
+                gap: 0.75rem;
+            }
+
+            .upload-option-btn {
+                padding: 1rem 0.5rem;
+                gap: 0.5rem;
+            }
+
+            .upload-option-icon {
+                width: 28px;
+                height: 28px;
+            }
+
+            /* iOS Safari zooms in on any field with text under 16px when it's
+               tapped, and stays zoomed, leaving the page off-center */
+            input[type="text"],
+            input[type="password"],
+            textarea,
+            .editor-placeholder,
+            textarea.prompt-editor {
+                font-size: 16px;
+            }
+
+
+        }
+
+        /* ---- Recipe Box page additions ---- */
+        :root {
+            --box-line: #4d9a3c;
+            --box-glow: rgba(214, 224, 90, 0.35);
+            --box-ingredient-min: 9rem;
+            --box-step-max: 10rem;
+        }
+
+        .subtitle {
+            margin-top: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        textarea.recipe-text {
+            width: 100%;
+            min-height: 160px;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            background: var(--surface);
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        textarea.recipe-text:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .upload-options.single {
+            grid-template-columns: 1fr;
+        }
+
+        /* File tile for non-image uploads (PDF, text) */
+        .file-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            width: 100%;
+            height: 100%;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+            overflow: hidden;
+            color: var(--text-light);
+        }
+
+        .file-tile span {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 400;
+            font-size: 0.65rem;
+        }
+
+        .preview-grid {
+            grid-template-columns: repeat(auto-fill, 80px);
+        }
+
+        /* ---- The box ---- */
+        .box-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .box-scroll {
+            overflow-x: auto;
+            padding: 12px;
+            margin: -12px -12px 0.75rem;
+        }
+
+        /* Every cell has a full border and overlaps its right/bottom neighbour by
+           the border width, so neighbouring borders coincide into single lines
+           and blank areas are outlined by the cells around them. */
+        .recipe-box {
+            display: grid;
+            width: 100%;
+            padding: 0 2px 2px 0;
+            background: var(--surface);
+            box-shadow: 0 0 10px 2px var(--box-glow);
+            font-size: 0.95rem;
+            line-height: 1.35;
+        }
+
+        .recipe-box > div {
+            padding: 0.4rem 0.65rem;
+            border: 2px solid var(--box-line);
+            margin: 0 -2px -2px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow-wrap: break-word;
+        }
+
+        .recipe-box > .box-ingredient {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .recipe-box > .box-step {
+            font-weight: 500;
+        }
+
+        .scroll-hint {
+            display: none;
+            margin-bottom: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .edit-data textarea {
+            min-height: 260px;
+        }
+
+        .edit-data button {
+            margin-top: 0.25rem;
+        }
+
+        .status.error {
+            background: rgba(220, 38, 38, 0.08);
+            border-color: rgba(220, 38, 38, 0.3);
+            color: #b91c1c;
+        }
+
+        @media (max-width: 768px) {
+            textarea.recipe-text {
+                font-size: 16px;
+            }
+
+            :root {
+                --box-ingredient-min: 7rem;
+                --box-step-max: 7rem;
+            }
+
+            .recipe-box {
+                font-size: 0.8rem;
+            }
+
+            .recipe-box > div {
+                padding: 0.35rem 0.45rem;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Recipe Box</h1>
+            <p class="subtitle">Turn any recipe into a one-glance box: ingredients down the side, steps across.</p>
+            <a class="back-link" href="index.html">&larr; Recipe Snap (photos to Paprika)</a>
+        </header>
+
+        <div class="steps">
+            <!-- Step 1: Setup -->
+            <div class="step" id="step1">
+                <div class="step-header" onclick="toggleStep('step1')">
+                    <svg class="step-collapse-arrow" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <div class="step-number">1</div>
+                    <h2>Setup</h2>
+                </div>
+                <div class="step-content">
+                    <p>Enter your Google Gemini API key to get started. Your key is stored locally and never leaves your browser. It's shared with Recipe Snap, so if you've set it up there you're done.</p>
+
+                    <label for="apiKey">API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your Gemini API key" data-1p-ignore autocomplete="off">
+
+                    <p class="help-text">
+                        Don't have a key? <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Get one free from Google AI Studio</a>
+                    </p>
+
+                    <div class="advanced-options" id="advancedOptions">
+                        <div class="advanced-toggle" onclick="toggleAdvanced()">
+                            <span class="advanced-title">Advanced Options</span>
+                            <svg class="advanced-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="advanced-content">
+                            <div class="advanced-content-inner">
+                                <label for="model">Model</label>
+                                <input type="text" id="model" placeholder="gemini-3.5-flash-lite">
+
+                                <label for="prompt">Prompt</label>
+                                <textarea id="prompt" class="editor-placeholder prompt-editor" placeholder="Enter your custom prompt..."></textarea>
+
+                                <div class="clear-data-section">
+                                    <a href="#" class="clear-data-link" onclick="clearAllData(event)">
+                                        <svg class="clear-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                        </svg>
+                                        Clear all data and reset to defaults
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveSettings()">
+                        <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Save
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Recipe input -->
+            <div class="step" id="step2">
+                <div class="step-header" onclick="toggleStep('step2')">
+                    <svg class="step-collapse-arrow" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <div class="step-number">2</div>
+                    <h2>Recipe</h2>
+                </div>
+                <div class="step-content">
+                    <p>Paste your recipe, or upload it as a photo, PDF, or text file. You can do both.</p>
+
+                    <label for="recipeText">Recipe text</label>
+                    <textarea id="recipeText" class="recipe-text" placeholder="Paste a recipe here..."></textarea>
+
+                    <div class="or-divider">and / or</div>
+
+                    <div class="upload-options single">
+                        <button class="upload-option-btn" id="uploadBtn" type="button" onclick="document.getElementById('fileInput').click();">
+                            <svg class="upload-option-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span>Upload Files</span>
+                        </button>
+                    </div>
+
+                    <input type="file"
+                           id="fileInput"
+                           accept="image/*,.heic,.heif,application/pdf,.pdf,text/plain,.txt,.md"
+                           multiple
+                           style="display: none;"
+                           onchange="handleFileUpload(event)">
+
+                    <div class="preview-grid" id="previewGrid" style="display: none;"></div>
+
+                    <button class="btn-primary" id="extractBtn" onclick="buildBox()">
+                        <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="10" y1="9" x2="10" y2="21"></line>
+                        </svg>
+                        Make Box
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Box -->
+            <div class="step" id="step3">
+                <div class="step-header" onclick="toggleStep('step3')">
+                    <svg class="step-collapse-arrow" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <div class="step-number">3</div>
+                    <h2>Box</h2>
+                </div>
+                <div class="step-content">
+                    <p>Read across each ingredient's row, left to right: that's what happens to it, in order.</p>
+
+                    <div class="status" id="extractionStatus" style="display: none;">
+                        <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>Your recipe box is ready!</span>
+                    </div>
+
+                    <div id="boxOutput">
+                        <div class="download-placeholder">
+                            <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                <line x1="3" y1="9" x2="21" y2="9"></line>
+                                <line x1="10" y1="9" x2="10" y2="21"></line>
+                            </svg>
+                            <div class="text">Your recipe box will appear here.</div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" id="downloadPngBtn" onclick="downloadPng()">
+                            <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download Image (PNG)
+                        </button>
+                    </div>
+
+                    <div class="advanced-options edit-data" id="editData">
+                        <div class="advanced-toggle" onclick="toggleEditData()">
+                            <span class="advanced-title">Edit data</span>
+                            <svg class="advanced-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="advanced-content">
+                            <div class="advanced-content-inner">
+                                <p class="help-text">Fix anything the AI got wrong. Each step covers ingredients <code>first</code> to <code>last</code> (numbered from 1).</p>
+                                <textarea class="editor-placeholder" id="recipeEditor" spellcheck="false"></textarea>
+                                <button class="btn-secondary" onclick="applyEdits()">Update box</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reset-container">
+            <button class="btn-reset" onclick="resetRecipe()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                </svg>
+                Start New Recipe
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== Recipe Box: page-specific code =====
+
+        // Uploaded items: { kind: 'image' | 'pdf' | 'text', name, data }
+        //   image: data is a JPEG data URL; pdf: a base64 string; text: the file's text
+        window.uploadedFiles = [];
+
+        // The normalized recipe currently shown as a box
+        window.boxRecipe = null;
+
+        // Configuration (model and API key are shared with Recipe Snap)
+        const CONFIG = {
+            defaults: {
+                apiKey: '',
+                model: 'gemini-3.5-flash-lite',
+                prompt: `Turn the recipe I give you (text, photos, or a PDF) into a "recipe box": a grid with
+the ingredients as rows and the cooking steps as columns, so a cook can read across each
+ingredient's row to see everything that happens to it.
+
+Output:
+- title: the recipe's name.
+- prep: things to do before starting that don't involve a particular ingredient, e.g.
+  "Preheat oven to 350°F (170°C)", "Butter and flour an 8x8-in pan". One short sentence each.
+- ingredients: every ingredient with its quantity, e.g. "1 cup (200 g) sugar", one per entry.
+  REORDER the ingredients so that the ones combined together are next to each other: each step
+  below must cover a contiguous run of ingredients. Put the wet ingredients that go into the
+  first mixture first, the dry ingredients that are mixed separately last, and so on.
+- steps: the actions in chronological order. Each step has:
+    - action: a very short label, 1-4 words, lowercase, e.g. "melt", "mix", "fold in",
+      "whisk", "chill 2 hours". Cooking steps that must be exact include the temperature and
+      time, e.g. "bake 350°F (170°C) 30 to 40 min".
+    - first, last: the numbers (counting from 1) of the first and last ingredient in the
+      ingredients list that this step involves. If the step acts on a mixture made by earlier
+      steps, it covers all the ingredients in that mixture. A step that acts on the whole
+      recipe (baking, cooling, serving) covers 1 to the last ingredient.
+  Ingredients that are simply combined together as the last mixing step don't need their own
+  step: the later "fold in" step covers them.
+
+Rules:
+- Use only what the recipe says. Keep its quantities, units, and language; don't convert or
+  invent anything. If the recipe gives both metric and US units, keep both.
+- Do not merge or split ingredients, and do not leave any out.
+- Every step must be something the recipe tells the cook to do, in the recipe's order.`
+            },
+            // Every image sent to Gemini is a JPEG no larger than this
+            image: { maxSize: 1600, jpegQuality: 0.92 },
+            // PDFs are sent as they are, so keep the request within Gemini's size limit
+            maxPdfBytes: 15 * 1024 * 1024,
+            timeoutMs: 90000,
+            retry: { attempts: 3, baseDelayMs: 1000 }
+        };
+
+        const SETTING_KEYS = { apiKey: 'geminiApiKey', model: 'model', prompt: 'boxPrompt' };
+
+        // Model and prompt fall back to the defaults unless the user customized them
+        function getSetting(key) {
+            const saved = localStorage.getItem(SETTING_KEYS[key]);
+            return saved && saved.trim() ? saved : CONFIG.defaults[key];
+        }
+
+        function saveSetting(key, value) {
+            const trimmed = (value || '').trim();
+            if (!trimmed || trimmed === CONFIG.defaults[key].trim()) {
+                localStorage.removeItem(SETTING_KEYS[key]);
+            } else {
+                localStorage.setItem(SETTING_KEYS[key], trimmed);
+            }
+        }
+
+        // ----- Gemini request plumbing (same behavior as Recipe Snap) -----
+        /**
+         * Returns a user-facing message if Gemini blocked the request or stopped
+         * generating early (finishReason other than STOP), otherwise null.
+         */
+        function getGeminiBlockedMessage(data) {
+            const blockReason = data.promptFeedback?.blockReason;
+            if (blockReason) {
+                return `Gemini blocked this request (${blockReason}). Try different photos.`;
+            }
+
+            const finishReason = data.candidates?.[0]?.finishReason;
+            if (!finishReason || finishReason === 'STOP') {
+                return null;
+            }
+
+            switch (finishReason) {
+                case 'MAX_TOKENS':
+                    return 'The recipe was too long and Gemini\'s response was cut off. Try fewer photos at a time.';
+                case 'RECITATION':
+                    return 'Gemini declined to transcribe this recipe because it closely matches published text (such as a cookbook). Try photographing a smaller section, or enter the recipe manually.';
+                case 'SAFETY':
+                case 'PROHIBITED_CONTENT':
+                case 'BLOCKLIST':
+                case 'SPII':
+                    return `Gemini's safety filters blocked this response (${finishReason}). Try different photos.`;
+                default:
+                    return `Gemini stopped before finishing (${finishReason}). Please try again.`;
+            }
+        }
+
+        /**
+         * Error for failures worth retrying (network errors, rate limits,
+         * server errors, malformed responses).
+         */
+        class RetryableError extends Error {
+            constructor(message) {
+                super(message);
+                this.retryable = true;
+            }
+        }
+
+        /**
+         * Error response from the Gemini API, with its HTTP status and, when
+         * given, the machine-readable reason (e.g. API_KEY_INVALID).
+         */
+        class GeminiApiError extends Error {
+            constructor(message, status, reason) {
+                super(message);
+                this.status = status;
+                this.reason = reason;
+                this.retryable = RETRYABLE_STATUSES.includes(status);
+            }
+        }
+
+        // HTTP statuses that usually succeed on a later attempt
+        const RETRYABLE_STATUSES = [429, 500, 502, 503, 504];
+
+        /**
+         * Calls fn, retrying RetryableErrors with increasing delays
+         * (CONFIG.retry.baseDelayMs, then 2x, 4x...). Other errors are thrown at once.
+         */
+        async function withRetry(fn) {
+            const { attempts, baseDelayMs } = CONFIG.retry;
+            for (let attempt = 1; ; attempt++) {
+                try {
+                    return await fn();
+                } catch (error) {
+                    if (!error.retryable || attempt >= attempts) {
+                        throw error;
+                    }
+                    const delay = baseDelayMs * 2 ** (attempt - 1);
+                    console.log(`Attempt ${attempt} failed (${error.message}). Retrying in ${delay}ms...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        /**
+         * Sends one request to Gemini and returns the parsed recipe object.
+         * Throws RetryableError for failures worth another attempt.
+         */
+        async function requestRecipe(apiUrl, apiKey, requestBody) {
+            // Abort if Gemini hasn't fully responded within CONFIG.timeoutMs
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), CONFIG.timeoutMs);
+            let response;
+            let data;
+            try {
+                response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // In a header rather than the URL, so it stays out of
+                        // browser history, proxy logs, and error reports
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify(requestBody),
+                    signal: controller.signal
+                });
+                data = await response.json().catch(parseError => {
+                    if (controller.signal.aborted) throw parseError; // timed out mid-read
+                    return response.ok ? null : {};
+                });
+            } catch (networkError) {
+                if (controller.signal.aborted) {
+                    const seconds = Math.round(CONFIG.timeoutMs / 1000);
+                    throw new Error(`Gemini didn't respond within ${seconds} seconds. Check your connection, or try fewer photos.`);
+                }
+                throw new RetryableError(`Network error: ${networkError.message}`);
+            } finally {
+                clearTimeout(timer);
+            }
+
+            if (!response.ok) {
+                const message = data.error?.message || `API request failed with status ${response.status}`;
+                const reason = data.error?.details?.find(detail => detail.reason)?.reason;
+                throw new GeminiApiError(message, response.status, reason);
+            }
+
+            if (!data) {
+                throw new RetryableError('Received an unreadable response from Gemini.');
+            }
+            console.log('Received response from API');
+
+            // Surface blocked or truncated responses with a specific message
+            const blockedMessage = getGeminiBlockedMessage(data);
+            if (blockedMessage) {
+                throw new Error(blockedMessage);
+            }
+
+            // Extract text from response. Gemini may split it across several
+            // parts; thinking models can also include "thought" parts to skip.
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const text = parts
+                .filter(part => typeof part.text === 'string' && !part.thought)
+                .map(part => part.text)
+                .join('');
+            if (!text) {
+                throw new Error('Gemini returned an empty response. Please try again.');
+            }
+
+            // 8. Parse JSON from response
+            try {
+                return JSON.parse(text);
+            } catch (parseError) {
+                console.error('Failed to parse JSON:', parseError);
+                throw new RetryableError("Gemini's reply wasn't valid recipe data. Please try again.");
+            }
+        }
+
+        /**
+         * Turns an extraction error into the text shown to the user. API errors
+         * get a hint based on their status/reason (not by searching the message
+         * text), plus Gemini's own message; other errors are already written
+         * for the user.
+         */
+        function describeExtractionError(error) {
+            if (error instanceof GeminiApiError) {
+                if (error.reason === 'API_KEY_INVALID' || error.status === 401 || error.status === 403) {
+                    return `Please check your API key is valid. (${error.message})`;
+                }
+                if (error.status === 429) {
+                    return `Gemini's rate limit or quota was reached. Please wait a minute and try again. (${error.message})`;
+                }
+            }
+            return error.message || 'Please try again.';
+        }
+
+        // ----- Files -----
+        // HEIC image conversion library - heic-to (libheif 1.20.2). Defines a global HeicTo.
+        const HEIC_LIBRARY_URL = 'https://cdn.jsdelivr.net/npm/heic-to@1.3.0/dist/iife/heic-to.js';
+        let heicLibraryPromise = null;
+
+        /**
+         * Loads the HEIC library the first time it's needed, instead of making
+         * every visitor download it before the page renders.
+         * @returns {Promise<void>}
+         */
+        function loadHeicLibrary() {
+            if (typeof HeicTo !== 'undefined') {
+                return Promise.resolve();
+            }
+            if (!heicLibraryPromise) {
+                heicLibraryPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = HEIC_LIBRARY_URL;
+                    script.onload = () => {
+                        if (typeof HeicTo === 'undefined') {
+                            reject(new Error('HEIC conversion library did not initialize. Please use JPG or PNG format.'));
+                        } else {
+                            console.log('✓ HEIC conversion ready');
+                            resolve();
+                        }
+                    };
+                    script.onerror = () => {
+                        // Allow a later upload to try again
+                        heicLibraryPromise = null;
+                        script.remove();
+                        reject(new Error('HEIC conversion library could not be loaded. Check your connection, or use JPG or PNG format.'));
+                    };
+                    document.head.appendChild(script);
+                });
+            }
+            return heicLibraryPromise;
+        }
+
+        /**
+         * Decodes a HEIC/HEIF file to a bitmap (no intermediate JPEG, so the
+         * image is only encoded once, by encodeImage)
+         * @param {File} file - HEIC file to decode
+         * @returns {Promise<ImageBitmap>}
+         */
+        async function decodeHeic(file) {
+            try {
+                // Load the converter on first use (it's ~2.5 MB)
+                await loadHeicLibrary();
+                return await HeicTo({ blob: file, type: 'bitmap' });
+            } catch (error) {
+                const errorMsg = error.message.includes('not supported') || error.message.includes('LIBHEIF')
+                    ? `HEIC format not supported. Please convert ${file.name} to JPG or PNG.`
+                    : `Failed to convert HEIC file ${file.name}: ${error.message}`;
+                console.log(errorMsg);
+                throw new Error(errorMsg);
+            }
+        }
+
+        /**
+         * Decodes an image file the browser can read natively (JPEG, PNG, WebP)
+         * @param {Blob} blob - Image to decode
+         * @returns {Promise<HTMLImageElement>}
+         */
+        function loadImage(blob) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(blob);
+                img.onload = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(new Error('Failed to load image'));
+                };
+                img.src = objectUrl;
+            });
+        }
+
+        /**
+         * Returns the size that fits within CONFIG.image.maxSize on the longest
+         * side, keeping the aspect ratio. Never enlarges.
+         */
+        function fitImageSize(width, height) {
+            const scale = Math.min(1, CONFIG.image.maxSize / width, CONFIG.image.maxSize / height);
+            return {
+                width: Math.max(1, Math.round(width * scale)),
+                height: Math.max(1, Math.round(height * scale))
+            };
+        }
+
+        /**
+         * The single place images are encoded: draws the source at its final
+         * size and returns a JPEG data URL at CONFIG.image.jpegQuality.
+         * @param {CanvasImageSource} source - Image, bitmap, or video frame
+         * @param {number} sourceWidth
+         * @param {number} sourceHeight
+         * @param {HTMLCanvasElement} [canvas] - Canvas to draw on (a new one if omitted)
+         * @returns {string} - JPEG data URL
+         */
+        function encodeImage(source, sourceWidth, sourceHeight, canvas = document.createElement('canvas')) {
+            const { width, height } = fitImageSize(sourceWidth, sourceHeight);
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(source, 0, 0, width, height);
+            return canvas.toDataURL('image/jpeg', CONFIG.image.jpegQuality);
+        }
+
+        /**
+         * Converts image blob to base64 data URL
+         * @param {Blob} blob - Image blob to convert
+         * @returns {Promise<string>} - Base64 data URL
+         */
+        function imageToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onloadend = function() {
+                    resolve(reader.result);
+                };
+
+                reader.onerror = function() {
+                    reject(new Error('Failed to read image as base64'));
+                };
+
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        const TEXT_EXTENSIONS = ['txt', 'md', 'markdown', 'text'];
+
+        function fileExtension(file) {
+            return file.name.toLowerCase().split('.').pop();
+        }
+
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = () => reject(new Error('Failed to read text file'));
+                reader.readAsText(file);
+            });
+        }
+
+        /**
+         * Turns an uploaded file into an item for the request:
+         * images become JPEG data URLs, PDFs base64, text files their text.
+         */
+        async function processFile(file) {
+            const ext = fileExtension(file);
+
+            if (ext === 'pdf' || file.type === 'application/pdf') {
+                if (file.size > CONFIG.maxPdfBytes) {
+                    throw new Error('PDF is larger than 15 MB');
+                }
+                const dataUrl = await imageToBase64(file);
+                return { kind: 'pdf', name: file.name, data: dataUrl.split(',')[1] };
+            }
+
+            if (TEXT_EXTENSIONS.includes(ext) || file.type === 'text/plain') {
+                const text = (await readFileAsText(file)).trim();
+                if (!text) {
+                    throw new Error('file is empty');
+                }
+                return { kind: 'text', name: file.name, data: text };
+            }
+
+            if (['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext) || file.type.startsWith('image/')) {
+                if (/^hei[cf]$/.test(ext)) {
+                    const bitmap = await decodeHeic(file);
+                    try {
+                        return { kind: 'image', name: file.name, data: encodeImage(bitmap, bitmap.width, bitmap.height) };
+                    } finally {
+                        bitmap.close?.();
+                    }
+                }
+                const img = await loadImage(file);
+                const isJpeg = file.type === 'image/jpeg' || /^jpe?g$/.test(ext);
+                const fits = img.naturalWidth <= CONFIG.image.maxSize && img.naturalHeight <= CONFIG.image.maxSize;
+                const data = isJpeg && fits ? await imageToBase64(file) : encodeImage(img, img.naturalWidth, img.naturalHeight);
+                return { kind: 'image', name: file.name, data };
+            }
+
+            throw new Error('unsupported file type');
+        }
+
+        async function handleFileUpload(event) {
+            const files = Array.from(event.target.files);
+            if (files.length === 0) {
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const originalContent = uploadBtn.innerHTML;
+            uploadBtn.innerHTML = `
+                <span class="loading-spinner"></span>
+                <span>Processing ${files.length} file(s)...</span>
+            `;
+            uploadBtn.disabled = true;
+
+            const errors = [];
+            for (const file of files) {
+                try {
+                    window.uploadedFiles.push(await processFile(file));
+                } catch (error) {
+                    console.log(`Skipping ${file.name}: ${error.message}`);
+                    errors.push({ name: file.name, message: error.message });
+                }
+            }
+
+            updatePreviewGrid();
+            uploadBtn.innerHTML = originalContent;
+            uploadBtn.disabled = false;
+            event.target.value = '';
+
+            if (errors.length > 0) {
+                alert(formatUploadErrors(errors));
+            }
+        }
+
+        function formatUploadErrors(errors) {
+            const lines = errors.map(e => `• ${e.name}: ${e.message}`);
+            let message = `${errors.length} file(s) could not be added:\n\n${lines.join('\n')}`;
+            if (errors.some(e => e.message === 'unsupported file type')) {
+                message += '\n\nSupported: photos (JPG, PNG, WebP, HEIC), PDF, and text files.';
+            }
+            if (errors.some(e => /HEIC/i.test(e.message))) {
+                message += '\n\nHEIC support varies by browser. Converting to JPG or PNG, or using Safari, usually helps.';
+            }
+            return message;
+        }
+
+        function updatePreviewGrid() {
+            const grid = document.getElementById('previewGrid');
+            if (window.uploadedFiles.length === 0) {
+                grid.style.display = 'none';
+                grid.innerHTML = '';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+            window.uploadedFiles.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'preview-item';
+
+                if (item.kind === 'image') {
+                    const img = document.createElement('img');
+                    img.src = item.data;
+                    img.alt = `Uploaded image ${index + 1}`;
+                    el.appendChild(img);
+                } else {
+                    const tile = document.createElement('div');
+                    tile.className = 'file-tile';
+                    const label = document.createElement('strong');
+                    label.textContent = item.kind === 'pdf' ? 'PDF' : 'TXT';
+                    const name = document.createElement('span');
+                    name.textContent = item.name;
+                    tile.append(label, name);
+                    el.title = item.name;
+                    el.appendChild(tile);
+                }
+
+                const del = document.createElement('button');
+                del.className = 'preview-item-delete';
+                del.setAttribute('aria-label', `Remove ${item.name}`);
+                del.onclick = () => removeFile(index);
+                del.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                `;
+                el.appendChild(del);
+                grid.appendChild(el);
+            });
+        }
+
+        function removeFile(index) {
+            if (index >= 0 && index < window.uploadedFiles.length) {
+                window.uploadedFiles.splice(index, 1);
+                updatePreviewGrid();
+            }
+        }
+
+        // ----- Recipe data -----
+
+        /**
+         * Cleans up what Gemini (or the editor) gave us into a recipe the box can
+         * draw: arrays of strings, and steps whose ingredient range is a whole
+         * number range inside the ingredient list. Returns null if there is
+         * nothing to draw.
+         */
+        function normalizeRecipe(raw) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+                return null;
+            }
+            const strings = value => (Array.isArray(value) ? value : [])
+                .map(v => String(v ?? '').trim())
+                .filter(Boolean);
+
+            const ingredients = strings(raw.ingredients);
+            const prep = strings(raw.prep);
+            const count = ingredients.length;
+
+            const clamp = (n, fallback) => {
+                const num = Math.round(Number(n));
+                return Number.isFinite(num) ? Math.min(Math.max(num, 1), count) : fallback;
+            };
+
+            const steps = (Array.isArray(raw.steps) ? raw.steps : [])
+                .filter(step => step && String(step.action ?? '').trim())
+                .map(step => {
+                    let first = clamp(step.first, 1);
+                    let last = clamp(step.last, count);
+                    if (first > last) {
+                        [first, last] = [last, first];
+                    }
+                    return { action: String(step.action).trim(), first, last };
+                });
+
+            if (count === 0 && steps.length === 0 && prep.length === 0) {
+                return null;
+            }
+            // Steps can't point at ingredients that don't exist
+            return {
+                title: String(raw.title ?? '').trim(),
+                prep,
+                ingredients,
+                steps: count === 0 ? [] : steps
+            };
+        }
+
+        /**
+         * Works out where everything goes in the grid. A step goes one column
+         * to the right of the furthest-right earlier step that shares an
+         * ingredient with it, so "melt" lands left of the "mix" that uses the
+         * melted butter, and so on.
+         */
+        function layoutBox(recipe) {
+            const columnOf = [];
+            const cells = recipe.steps.map((step, i) => {
+                let column = 0;
+                for (let j = 0; j < i; j++) {
+                    const earlier = recipe.steps[j];
+                    if (earlier.first <= step.last && step.first <= earlier.last) {
+                        column = Math.max(column, columnOf[j] + 1);
+                    }
+                }
+                columnOf.push(column);
+                return { text: step.action, first: step.first, last: step.last, column };
+            });
+            const columns = cells.reduce((max, c) => Math.max(max, c.column + 1), 0);
+            return { cells, columns };
+        }
+
+        // ----- Drawing the box on the page -----
+
+        function renderBox(recipe) {
+            const output = document.getElementById('boxOutput');
+            output.innerHTML = '';
+
+            if (recipe.title) {
+                const title = document.createElement('div');
+                title.className = 'box-title';
+                title.textContent = recipe.title;
+                output.appendChild(title);
+            }
+
+            const { cells, columns } = layoutBox(recipe);
+            const prepCount = recipe.prep.length;
+            const totalRows = prepCount + recipe.ingredients.length;
+            const totalCols = 1 + columns;
+
+            const box = document.createElement('div');
+            box.className = 'recipe-box';
+            box.setAttribute('role', 'table');
+            box.setAttribute('aria-label', recipe.title || 'Recipe box');
+            box.style.minWidth = `calc(var(--box-ingredient-min) + ${columns} * 4.5rem)`;
+            box.style.gridTemplateColumns = `minmax(var(--box-ingredient-min), 1fr)${columns ? ` repeat(${columns}, fit-content(var(--box-step-max)))` : ''}`;
+
+            const add = (className, text, row, rowEnd, col, colEnd) => {
+                const cell = document.createElement('div');
+                cell.className = className;
+                cell.textContent = text;
+                cell.style.gridRow = `${row} / ${rowEnd}`;
+                cell.style.gridColumn = `${col} / ${colEnd}`;
+                box.appendChild(cell);
+            };
+
+            recipe.prep.forEach((text, i) => add('box-prep', text, i + 1, i + 2, 1, totalCols + 1));
+            recipe.ingredients.forEach((text, i) => {
+                const row = prepCount + i + 1;
+                add('box-ingredient', text, row, row + 1, 1, 2);
+            });
+            cells.forEach(cell => {
+                add('box-step', cell.text, prepCount + cell.first, prepCount + cell.last + 1, cell.column + 2, cell.column + 3);
+            });
+
+            const scroll = document.createElement('div');
+            scroll.className = 'box-scroll';
+            scroll.appendChild(box);
+            output.appendChild(scroll);
+
+            // On narrow screens the steps can run past the edge: say so
+            const hint = document.createElement('div');
+            hint.className = 'scroll-hint';
+            hint.textContent = '← Scroll sideways to see all the steps →';
+            output.appendChild(hint);
+            hint.style.display = scroll.scrollWidth > scroll.clientWidth + 1 ? 'block' : 'none';
+        }
+
+        function showRecipe(recipe) {
+            window.boxRecipe = recipe;
+            renderBox(recipe);
+            document.getElementById('recipeEditor').value = JSON.stringify(recipe, null, 2);
+        }
+
+        // ----- Drawing the box as an image -----
+
+        const PNG = {
+            scale: 2,
+            font: '15px Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
+            titleFont: '600 20px Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
+            lineHeight: 20,
+            padX: 12,
+            padY: 8,
+            margin: 20,
+            line: '#4d9a3c',
+            lineWidth: 2,
+            maxIngredientWidth: 380,
+            maxStepWidth: 170,
+            minWidth: 420
+        };
+
+        /** Splits text into lines that fit maxWidth (words that are too long stay whole) */
+        function wrapText(ctx, text, maxWidth) {
+            const lines = [];
+            let line = '';
+            for (const word of text.split(/\s+/)) {
+                const test = line ? `${line} ${word}` : word;
+                if (line && ctx.measureText(test).width > maxWidth) {
+                    lines.push(line);
+                    line = word;
+                } else {
+                    line = test;
+                }
+            }
+            if (line) lines.push(line);
+            return lines.length ? lines : [''];
+        }
+
+        /** Draws the recipe box onto a canvas and returns it */
+        function drawBoxCanvas(recipe) {
+            const { cells, columns } = layoutBox(recipe);
+            const P = PNG;
+            const measure = document.createElement('canvas').getContext('2d');
+            measure.font = P.font;
+            const widthOf = text => measure.measureText(text).width;
+            const prepCount = recipe.prep.length;
+            const rowCount = prepCount + recipe.ingredients.length;
+
+            // Column widths
+            const colWidths = [Math.min(
+                Math.max(P.minWidth * 0.5, ...recipe.ingredients.map(widthOf)) + 2 * P.padX,
+                P.maxIngredientWidth
+            )];
+            for (let c = 0; c < columns; c++) {
+                const widest = Math.max(...cells.filter(cell => cell.column === c).map(cell => widthOf(cell.text)));
+                colWidths.push(Math.min(widest, P.maxStepWidth) + 2 * P.padX);
+            }
+            // Make room for the full-width prep rows
+            const sum = list => list.reduce((a, b) => a + b, 0);
+            if (sum(colWidths) < P.minWidth) {
+                colWidths[0] += P.minWidth - sum(colWidths);
+            }
+            const boxWidth = sum(colWidths);
+
+            // Wrapped lines for every cell
+            const linesFor = (text, width) => wrapText(measure, text, width - 2 * P.padX);
+            const prepLines = recipe.prep.map(text => linesFor(text, boxWidth));
+            const ingredientLines = recipe.ingredients.map(text => linesFor(text, colWidths[0]));
+            const cellLines = cells.map(cell => linesFor(cell.text, colWidths[cell.column + 1]));
+
+            // Row heights, grown where a tall step cell needs more room than its rows give
+            const heightFor = lines => lines.length * P.lineHeight + 2 * P.padY;
+            const rowHeights = [...prepLines.map(heightFor), ...ingredientLines.map(heightFor)];
+            cells.forEach((cell, i) => {
+                const r0 = prepCount + cell.first - 1;
+                const r1 = prepCount + cell.last - 1;
+                const have = sum(rowHeights.slice(r0, r1 + 1));
+                const need = heightFor(cellLines[i]);
+                if (need > have) {
+                    const extra = (need - have) / (r1 - r0 + 1);
+                    for (let r = r0; r <= r1; r++) rowHeights[r] += extra;
+                }
+            });
+            const boxHeight = sum(rowHeights);
+
+            const titleHeight = recipe.title ? 36 : 0;
+            const width = boxWidth + 2 * P.margin;
+            const height = boxHeight + titleHeight + 2 * P.margin;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(width * P.scale);
+            canvas.height = Math.ceil(height * P.scale);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(P.scale, P.scale);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.textBaseline = 'middle';
+
+            const left = P.margin;
+            const top = P.margin + titleHeight;
+            const rowTop = r => top + sum(rowHeights.slice(0, r));
+            const colLeft = c => left + sum(colWidths.slice(0, c));
+
+            if (recipe.title) {
+                ctx.font = P.titleFont;
+                ctx.fillStyle = '#111827';
+                ctx.textAlign = 'left';
+                ctx.fillText(recipe.title, left, P.margin + titleHeight / 2 - 4);
+            }
+
+            ctx.font = P.font;
+            ctx.fillStyle = '#111827';
+            ctx.strokeStyle = P.line;
+            ctx.lineWidth = P.lineWidth;
+
+            // Draws one cell: its border and its text, centered or left-aligned
+            const drawCell = (x, y, w, h, lines, align) => {
+                ctx.strokeRect(x, y, w, h);
+                ctx.textAlign = align;
+                const textX = align === 'left' ? x + P.padX : x + w / 2;
+                const startY = y + h / 2 - ((lines.length - 1) * P.lineHeight) / 2;
+                lines.forEach((line, i) => ctx.fillText(line, textX, startY + i * P.lineHeight));
+            };
+
+            prepLines.forEach((lines, r) => drawCell(left, rowTop(r), boxWidth, rowHeights[r], lines, 'center'));
+            ingredientLines.forEach((lines, i) => {
+                const r = prepCount + i;
+                drawCell(left, rowTop(r), colWidths[0], rowHeights[r], lines, 'left');
+            });
+            cells.forEach((cell, i) => {
+                const r0 = prepCount + cell.first - 1;
+                const r1 = prepCount + cell.last;
+                drawCell(colLeft(cell.column + 1), rowTop(r0), colWidths[cell.column + 1], rowTop(r1) - rowTop(r0), cellLines[i], 'center');
+            });
+
+            // Outer frame
+            ctx.strokeRect(left, top, boxWidth, boxHeight);
+            return canvas;
+        }
+
+        function fileNameFor(recipe, extension) {
+            const slug = (recipe.title || 'recipe-box')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            return `${slug || 'recipe-box'}.${extension}`;
+        }
+
+        async function downloadPng() {
+            if (!window.boxRecipe) {
+                alert('Make a box first.');
+                return;
+            }
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                const canvas = drawBoxCanvas(window.boxRecipe);
+                const blob = await new Promise((resolve, reject) =>
+                    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Could not create the image'))), 'image/png'));
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileNameFor(window.boxRecipe, 'png');
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (error) {
+                console.error('PNG error:', error);
+                alert('Failed to create the image. ' + error.message);
+            }
+        }
+
+        // ----- Making the box -----
+
+        const BOX_SCHEMA = {
+            type: 'object',
+            properties: {
+                title: { type: 'string' },
+                prep: { type: 'array', items: { type: 'string' } },
+                ingredients: { type: 'array', items: { type: 'string' } },
+                steps: {
+                    type: 'array',
+                    items: {
+                        type: 'object',
+                        properties: {
+                            action: { type: 'string' },
+                            first: { type: 'integer', description: 'Number (from 1) of the first ingredient this step involves' },
+                            last: { type: 'integer', description: 'Number (from 1) of the last ingredient this step involves' }
+                        },
+                        required: ['action', 'first', 'last']
+                    }
+                }
+            },
+            required: ['title', 'prep', 'ingredients', 'steps']
+        };
+
+        async function buildBox() {
+            const apiKey = localStorage.getItem('geminiApiKey');
+            if (!apiKey) {
+                alert('Please enter your Gemini API key in Step 1 first.');
+                return;
+            }
+
+            const pastedText = document.getElementById('recipeText').value.trim();
+            const textFiles = window.uploadedFiles.filter(f => f.kind === 'text');
+            const mediaFiles = window.uploadedFiles.filter(f => f.kind !== 'text');
+            if (!pastedText && window.uploadedFiles.length === 0) {
+                alert('Please paste a recipe or upload a file first.');
+                return;
+            }
+
+            const model = getSetting('model');
+            const prompt = getSetting('prompt');
+
+            const button = document.getElementById('extractBtn');
+            const originalContent = button.innerHTML;
+            button.innerHTML = `
+                <span class="loading-spinner"></span>
+                <span>Building box...</span>
+            `;
+            button.disabled = true;
+
+            try {
+                const texts = [pastedText, ...textFiles.map(f => f.data)].filter(Boolean);
+                const parts = [{ text: prompt }];
+                texts.forEach(text => parts.push({ text: `Recipe text:\n\n${text}` }));
+                mediaFiles.forEach(file => {
+                    const [header, base64] = file.kind === 'pdf'
+                        ? ['data:application/pdf;', file.data]
+                        : file.data.split(',');
+                    parts.push({
+                        inlineData: {
+                            data: base64,
+                            mimeType: header.match(/^data:([^;]+)/)?.[1] || 'image/jpeg'
+                        }
+                    });
+                });
+
+                const requestBody = {
+                    contents: [{ parts }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: BOX_SCHEMA
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+                const raw = await withRetry(() => requestRecipe(apiUrl, apiKey, requestBody));
+                const recipe = normalizeRecipe(raw);
+                if (!recipe || recipe.ingredients.length === 0) {
+                    throw new Error('No recipe was found. Make sure the ingredients and directions are included and readable, then try again.');
+                }
+
+                showRecipe(recipe);
+                document.getElementById('extractionStatus').style.display = 'flex';
+                document.getElementById('step2').classList.add('collapsed');
+                document.getElementById('step3').classList.remove('collapsed');
+            } catch (error) {
+                console.error('Box error:', error);
+                alert('Failed to make the box. ' + describeExtractionError(error));
+            } finally {
+                button.innerHTML = originalContent;
+                button.disabled = false;
+            }
+        }
+
+        /** Redraws the box from the JSON in the editor */
+        function applyEdits() {
+            let parsed;
+            try {
+                parsed = JSON.parse(document.getElementById('recipeEditor').value);
+            } catch (error) {
+                alert('That data is not valid JSON: ' + error.message);
+                return;
+            }
+            const recipe = normalizeRecipe(parsed);
+            if (!recipe) {
+                alert('There is nothing to draw: add some ingredients.');
+                return;
+            }
+            showRecipe(recipe);
+        }
+
+        // ----- Page chrome -----
+
+        function toggleAdvanced() {
+            document.getElementById('advancedOptions').classList.toggle('open');
+        }
+
+        function toggleEditData() {
+            document.getElementById('editData').classList.toggle('open');
+        }
+
+        function toggleStep(stepId) {
+            document.getElementById(stepId).classList.toggle('collapsed');
+        }
+
+        function saveSettings() {
+            localStorage.setItem('geminiApiKey', document.getElementById('apiKey').value);
+            saveSetting('model', document.getElementById('model').value);
+            saveSetting('prompt', document.getElementById('prompt').value);
+
+            document.getElementById('step1').classList.add('collapsed');
+            document.getElementById('step2').classList.remove('collapsed');
+        }
+
+        function clearAllData(event) {
+            event.preventDefault();
+            if (confirm('Are you sure you want to clear all data? This will:\n\n• Clear your API key (also used by Recipe Snap)\n• Reset model and prompt to defaults\n• Clear any uploaded files and the current recipe\n\nThis action cannot be undone.')) {
+                localStorage.clear();
+                document.getElementById('apiKey').value = CONFIG.defaults.apiKey;
+                document.getElementById('model').value = CONFIG.defaults.model;
+                document.getElementById('prompt').value = CONFIG.defaults.prompt;
+                resetRecipe();
+                document.getElementById('step1').classList.remove('collapsed');
+                document.getElementById('step2').classList.add('collapsed');
+                document.getElementById('step3').classList.add('collapsed');
+            }
+        }
+
+        // Resets the recipe input and output, keeping the API key
+        function resetRecipe() {
+            window.uploadedFiles = [];
+            window.boxRecipe = null;
+            updatePreviewGrid();
+            document.getElementById('recipeText').value = '';
+            document.getElementById('recipeEditor').value = '';
+            document.getElementById('extractionStatus').style.display = 'none';
+            document.getElementById('boxOutput').innerHTML = `
+                <div class="download-placeholder">
+                    <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="10" y1="9" x2="10" y2="21"></line>
+                    </svg>
+                    <div class="text">Your recipe box will appear here.</div>
+                </div>`;
+            document.getElementById('step3').classList.add('collapsed');
+            document.getElementById('step2').classList.remove('collapsed');
+        }
+
+        function initializeForm() {
+            document.getElementById('apiKey').value = localStorage.getItem('geminiApiKey') || CONFIG.defaults.apiKey;
+            document.getElementById('model').value = getSetting('model');
+            document.getElementById('prompt').value = getSetting('prompt');
+
+            const hasApiKey = !!localStorage.getItem('geminiApiKey');
+            document.getElementById('step1').classList.toggle('collapsed', hasApiKey);
+            document.getElementById('step2').classList.toggle('collapsed', !hasApiKey);
+            document.getElementById('step3').classList.add('collapsed');
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeForm);
+
+    </script>
+</body>
+</html>

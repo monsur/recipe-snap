@@ -53,6 +53,14 @@ This layout was confirmed by importing test files into Paprika. One quirk: if a 
 - Temporary failures (network errors, rate limits, server errors, unreadable responses) are retried up to 3 times.
 - Errors that retrying can't fix (an invalid API key, a blocked or truncated response, no recipe found) are reported straight away with a specific message.
 
+## Recipe Box
+
+`box.html` is a second page that shares the same look, API key, and model settings. It turns a recipe (pasted text, or an uploaded photo, PDF, or text file) into a "recipe box": ingredients as rows down the left, steps as columns across, each step spanning the ingredients it involves. Preheat and pan-prep lines go in full-width rows on top.
+
+Gemini returns `title`, `prep`, `ingredients` (reordered so combined ingredients sit together), and `steps` (`action`, plus `first`/`last` ingredient numbers). The page works out each step's column itself: a step sits one column right of any earlier step it shares an ingredient with. You can fix the data under **Edit data**, and **Download Image (PNG)** saves the box. Its prompt is stored separately from Recipe Snap's (`boxPrompt`).
+
+Tests: `tests/box.spec.js`.
+
 ## Hosting
 
 The app is a single HTML file with no backend, hosted on GitHub Pages from the `main` branch. GitHub Pages caches files for about 10 minutes, so reload to see a new deploy.
