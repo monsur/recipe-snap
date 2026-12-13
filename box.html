@@ -1042,10 +1042,13 @@ Output:
 - title: the recipe's name.
 - prep: things to do before starting that don't involve a particular ingredient, e.g.
   "Preheat oven to 350°F (170°C)", "Butter and flour an 8x8-in pan". One short sentence each.
+  Only things done before the first step belong here. Anything done afterwards, such as
+  cooling, serving or storing, is a step.
 - ingredients: every ingredient with its quantity, e.g. "1 cup (200 g) sugar", one per entry.
   REORDER the ingredients so that the ones combined together are next to each other: each step
-  below must cover a contiguous run of ingredients. Put the wet ingredients that go into the
-  first mixture first, the dry ingredients that are mixed separately last, and so on.
+  below must cover a contiguous run of ingredients. Order them by when they join the dish, not
+  by the order the recipe lists them: the ingredients of the first mixture at the top, then
+  each later addition below, so the steps move down and to the right.
 - steps: the actions in chronological order. Each step has:
     - action: a very short label, 1-4 words, lowercase, e.g. "melt", "mix", "fold in",
       "whisk", "chill 2 hours". Cooking steps that must be exact include the temperature and
@@ -1061,7 +1064,9 @@ Rules:
 - Use only what the recipe says. Keep its quantities, units, and language; don't convert or
   invent anything. If the recipe gives both metric and US units, keep both.
 - Do not merge or split ingredients, and do not leave any out.
-- Every step must be something the recipe tells the cook to do, in the recipe's order.`
+- Every step must be something the recipe tells the cook to do, in the recipe's order.
+- Gathering, measuring or setting aside an ingredient is part of assembling the ingredients, not
+  a step. An ingredient that only needs that first appears in the step that combines it.`
             },
             // Every image sent to Gemini is a JPEG no larger than this
             image: { maxSize: 1600, jpegQuality: 0.92 },
@@ -1582,34 +1587,85 @@ Rules:
                 return null;
             }
             // Steps can't point at ingredients that don't exist
-            return {
+            return orderSteps(orderByUse({
                 title: String(raw.title ?? '').trim(),
                 prep,
                 ingredients,
-                steps: count === 0 ? [] : steps
-            };
+                steps: count === 0 ? [] : dropAssemblySteps(steps)
+            }));
         }
 
         /**
-         * Works out where everything goes in the grid. A step goes one column
-         * to the right of the furthest-right earlier step that shares an
-         * ingredient with it, so "melt" lands left of the "mix" that uses the
-         * melted butter, and so on.
+         * Measuring or gathering ingredients before anything else happens to
+         * them is just getting them ready, not a step in the box.
+         */
+        function dropAssemblySteps(steps) {
+            return steps.filter((step, i) => !/^(measure|gather)\b/i.test(step.action) ||
+                steps.slice(0, i).some(s => s.first <= step.last && step.first <= s.last));
+        }
+
+        /**
+         * Puts the ingredients in the order they are used, keeping the ones in a
+         * mixture next to each other, and renumbers the steps to match.
+         */
+        function orderByUse(recipe) {
+            const numbers = step => Array.from({ length: step.last - step.first + 1 }, (_, i) => step.first + i);
+            // Each group is a mixture, in the order the mixtures were started
+            let groups = [];
+            recipe.steps.forEach(step => {
+                const used = numbers(step);
+                const joined = groups.filter(group => group.some(n => used.includes(n)));
+                const added = used.filter(n => !groups.some(group => group.includes(n)));
+                const merged = [...joined.flat(), ...added];
+                const at = joined.length ? groups.indexOf(joined[0]) : groups.length;
+                groups.splice(at, 0, merged);
+                groups = groups.filter(group => !joined.includes(group));
+            });
+            const order = groups.flat();
+            recipe.ingredients.forEach((_, i) => {
+                if (!order.includes(i + 1)) order.push(i + 1);
+            });
+
+            const steps = recipe.steps.map(step => {
+                const rows = numbers(step).map(n => order.indexOf(n) + 1);
+                return { action: step.action, first: Math.min(...rows), last: Math.max(...rows) };
+            });
+            // A step has to cover neighbouring rows. If the new order would pull
+            // one apart, keep the order we were given.
+            if (steps.some((s, i) => s.last - s.first !== recipe.steps[i].last - recipe.steps[i].first)) {
+                return recipe;
+            }
+            return { ...recipe, ingredients: order.map(n => recipe.ingredients[n - 1]), steps };
+        }
+
+        /**
+         * Moves a side preparation (whisking the dry ingredients, say) next to
+         * the step that uses it: of the steps that could be done next, the one
+         * highest up the box goes first. Steps that share an ingredient never
+         * swap places.
+         */
+        function orderSteps(recipe) {
+            const overlaps = (a, b) => a.first <= b.last && b.first <= a.last;
+            const waiting = [...recipe.steps];
+            const steps = [];
+            while (waiting.length) {
+                const ready = waiting.filter((step, i) => !waiting.slice(0, i).some(s => overlaps(s, step)));
+                const next = ready.reduce((a, b) => (b.first < a.first ? b : a));
+                steps.push(...waiting.splice(waiting.indexOf(next), 1));
+            }
+            return { ...recipe, steps };
+        }
+
+        /**
+         * Works out where everything goes in the grid. Each step gets its own
+         * column, in order, so the box reads from top left to bottom right: a
+         * step never sits level with or left of an earlier one, even when the
+         * two use different ingredients.
          */
         function layoutBox(recipe) {
-            const columnOf = [];
-            const cells = recipe.steps.map((step, i) => {
-                let column = 0;
-                for (let j = 0; j < i; j++) {
-                    const earlier = recipe.steps[j];
-                    if (earlier.first <= step.last && step.first <= earlier.last) {
-                        column = Math.max(column, columnOf[j] + 1);
-                    }
-                }
-                columnOf.push(column);
-                return { text: step.action, first: step.first, last: step.last, column };
-            });
-            const columns = cells.reduce((max, c) => Math.max(max, c.column + 1), 0);
+            const cells = recipe.steps.map((step, column) =>
+                ({ text: step.action, first: step.first, last: step.last, column }));
+            const columns = cells.length;
 
             // Where an ingredient's row meets the first step that uses it, and that
             // step isn't right next to the ingredient, a dotted line bridges the

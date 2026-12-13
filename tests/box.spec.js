@@ -72,7 +72,7 @@ test.describe('Recipe Box page', () => {
     await expect(page.locator('.box-ingredient')).toHaveCount(9);
     await expect(page.locator('.box-step')).toHaveCount(5);
 
-    // Each step sits one column right of the earlier steps it builds on
+    // Each step sits one column right of the step before it
     const columns = await page.locator('.box-step').evaluateAll(cells =>
       cells.map(c => ({ text: c.textContent, col: c.style.gridColumn, row: c.style.gridRow })));
     expect(columns.map(c => c.col)).toEqual(['2 / 3', '3 / 4', '4 / 5', '5 / 6', '6 / 7']);
@@ -86,7 +86,7 @@ test.describe('Recipe Box page', () => {
     await expect(page.locator('.box-prep').first()).toHaveCSS('grid-column-end', '7');
   });
 
-  test('steps on separate ingredients share a column', async ({ page }) => {
+  test('each step sits right of the ones before it, even on separate ingredients', async ({ page }) => {
     await page.route('**/generativelanguage.googleapis.com/**', route => route.fulfill(geminiReply({
       title: '', prep: [], ingredients: ['a', 'b', 'c', 'd'],
       steps: [
@@ -98,7 +98,42 @@ test.describe('Recipe Box page', () => {
     await page.fill('#recipeText', 'x');
     await page.click('#extractBtn');
     const columns = await page.locator('.box-step').evaluateAll(cells => cells.map(c => c.style.gridColumn));
-    expect(columns).toEqual(['2 / 3', '2 / 3', '3 / 4']);
+    expect(columns).toEqual(['2 / 3', '3 / 4', '4 / 5']);
+  });
+
+  test('orders ingredients by use and leaves out measuring', async ({ page }) => {
+    await page.route('**/generativelanguage.googleapis.com/**', route => route.fulfill(geminiReply({
+      title: '', prep: [], ingredients: ['cereal', 'chips', 'butter', 'sugar'],
+      steps: [
+        { action: 'measure', first: 1, last: 1 },
+        { action: 'microwave', first: 2, last: 3 },
+        { action: 'pour over cereal', first: 1, last: 3 },
+        { action: 'shake', first: 1, last: 4 }
+      ]
+    })));
+    await page.fill('#recipeText', 'x');
+    await page.click('#extractBtn');
+    await expect(page.locator('.box-ingredient')).toHaveText(['chips', 'butter', 'cereal', 'sugar']);
+    await expect(page.locator('.box-step')).toHaveText(['microwave', 'pour over cereal', 'shake']);
+    const rows = await page.locator('.box-step').evaluateAll(cells => cells.map(c => c.style.gridRow));
+    expect(rows).toEqual(['1 / 3', '1 / 4', '1 / 5']);
+  });
+
+  test('puts a side preparation next to the step that uses it', async ({ page }) => {
+    await page.route('**/generativelanguage.googleapis.com/**', route => route.fulfill(geminiReply({
+      title: '', prep: [], ingredients: ['butter', 'sugar', 'flour', 'salt'],
+      steps: [
+        { action: 'melt', first: 1, last: 1 },
+        { action: 'whisk', first: 3, last: 4 },
+        { action: 'cream', first: 1, last: 2 },
+        { action: 'fold in', first: 1, last: 4 }
+      ]
+    })));
+    await page.fill('#recipeText', 'x');
+    await page.click('#extractBtn');
+    await expect(page.locator('.box-step')).toHaveText(['melt', 'cream', 'whisk', 'fold in']);
+    const columns = await page.locator('.box-step').evaluateAll(cells => cells.map(c => c.style.gridColumn));
+    expect(columns).toEqual(['2 / 3', '3 / 4', '4 / 5', '5 / 6']);
   });
 
   test('accepts a text file upload and a photo, sending both', async ({ page }) => {

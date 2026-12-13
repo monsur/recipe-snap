@@ -57,7 +57,7 @@ This layout was confirmed by importing test files into Paprika. One quirk: if a 
 
 `box.html` is a second page that shares the same look, API key, and model settings. It turns a recipe (pasted text, or an uploaded photo, PDF, or text file) into a "recipe box": ingredients as rows down the left, steps as columns across, each step spanning the ingredients it involves. Preheat and pan-prep lines go in full-width rows on top.
 
-Gemini returns `title`, `prep`, `ingredients` (reordered so combined ingredients sit together), and `steps` (`action`, plus `first`/`last` ingredient numbers). The page works out each step's column itself: a step sits one column right of any earlier step it shares an ingredient with. You can fix the data under **Edit data**, and **Download Image (PNG)** saves the box. Its prompt is stored separately from Recipe Snap's (`boxPrompt`).
+Gemini returns `title`, `prep`, `ingredients` (reordered so combined ingredients sit together), and `steps` (`action`, plus `first`/`last` ingredient numbers). The page works out each step's column itself: each step gets its own column, in order, so the box reads from top left to bottom right. A side preparation, such as whisking the dry ingredients, sits next to the step that uses it. It also puts the ingredients in the order they are used and leaves out steps that only measure or gather them. You can fix the data under **Edit data**, and **Download Image (PNG)** saves the box. Its prompt is stored separately from Recipe Snap's (`boxPrompt`).
 
 Tests: `tests/box.spec.js`.
 
