@@ -776,8 +776,13 @@
             position: absolute;
             left: 0;
             right: 0;
-            top: 50%;
-            border-top: 2px dotted #BDBDBD;
+            bottom: 0;
+            border-bottom: 2px dotted #BDBDBD;
+        }
+
+        /* On the last row the line is the bottom edge of the box, so it's solid */
+        .recipe-box > .box-link.box-link-last::after {
+            border-bottom: 2px solid var(--box-line);
         }
 
         .recipe-box > .box-step {
@@ -1606,15 +1611,17 @@ Rules:
             });
             const columns = cells.reduce((max, c) => Math.max(max, c.column + 1), 0);
 
-            // For each ingredient, the first step column that uses it. When that
-            // isn't the column right next to the ingredient, a dotted line
-            // bridges the gap so the eye can follow the row across.
+            // Where an ingredient's row meets the first step that uses it, and that
+            // step isn't right next to the ingredient, a dotted line bridges the
+            // gap so the eye can follow the row across. Only the last ingredient
+            // a step covers gets one, to keep the box uncluttered.
             const links = [];
             for (let n = 1; n <= recipe.ingredients.length; n++) {
                 const users = cells.filter(c => c.first <= n && n <= c.last);
                 if (users.length === 0) continue;
-                const column = Math.min(...users.map(c => c.column));
-                if (column > 0) links.push({ ingredient: n, column });
+                const first = users.reduce((a, c) => (c.column < a.column ? c : a));
+                // Only the last ingredient a step covers gets a guide line
+                if (first.column > 0 && first.last === n) links.push({ ingredient: n, column: first.column });
             }
             return { cells, columns, links };
         }
@@ -1655,7 +1662,8 @@ Rules:
 
             links.forEach(link => {
                 const row = prepCount + link.ingredient;
-                add('box-link', '', row, row + 1, 2, link.column + 2);
+                const isLast = link.ingredient === recipe.ingredients.length;
+                add(isLast ? 'box-link box-link-last' : 'box-link', '', row, row + 1, 2, link.column + 2);
             });
             recipe.prep.forEach((text, i) => add('box-prep', text, i + 1, i + 2, 1, totalCols + 1));
             recipe.ingredients.forEach((text, i) => {
@@ -1812,7 +1820,10 @@ Rules:
             ctx.lineCap = 'round';
             links.forEach(link => {
                 const r = prepCount + link.ingredient - 1;
-                const y = rowTop(r) + rowHeights[r] / 2;
+                const y = rowTop(r) + rowHeights[r];
+                const isLast = link.ingredient === recipe.ingredients.length;
+                ctx.setLineDash(isLast ? [] : [2, 4]);
+                ctx.strokeStyle = isLast ? P.line : '#BDBDBD';
                 ctx.beginPath();
                 ctx.moveTo(colLeft(1), y);
                 ctx.lineTo(colLeft(link.column + 1), y);
