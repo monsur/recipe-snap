@@ -763,6 +763,23 @@
             text-align: left;
         }
 
+        /* Dotted guide from an ingredient across the blank cells to its first step */
+        .recipe-box > .box-link {
+            position: relative;
+            border: none;
+            padding: 0;
+            pointer-events: none;
+        }
+
+        .recipe-box > .box-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            border-top: 2px dotted #BDBDBD;
+        }
+
         .recipe-box > .box-step {
             font-weight: 500;
         }
@@ -1588,7 +1605,18 @@ Rules:
                 return { text: step.action, first: step.first, last: step.last, column };
             });
             const columns = cells.reduce((max, c) => Math.max(max, c.column + 1), 0);
-            return { cells, columns };
+
+            // For each ingredient, the first step column that uses it. When that
+            // isn't the column right next to the ingredient, a dotted line
+            // bridges the gap so the eye can follow the row across.
+            const links = [];
+            for (let n = 1; n <= recipe.ingredients.length; n++) {
+                const users = cells.filter(c => c.first <= n && n <= c.last);
+                if (users.length === 0) continue;
+                const column = Math.min(...users.map(c => c.column));
+                if (column > 0) links.push({ ingredient: n, column });
+            }
+            return { cells, columns, links };
         }
 
         // ----- Drawing the box on the page -----
@@ -1604,7 +1632,7 @@ Rules:
                 output.appendChild(title);
             }
 
-            const { cells, columns } = layoutBox(recipe);
+            const { cells, columns, links } = layoutBox(recipe);
             const prepCount = recipe.prep.length;
             const totalRows = prepCount + recipe.ingredients.length;
             const totalCols = 1 + columns;
@@ -1625,6 +1653,10 @@ Rules:
                 box.appendChild(cell);
             };
 
+            links.forEach(link => {
+                const row = prepCount + link.ingredient;
+                add('box-link', '', row, row + 1, 2, link.column + 2);
+            });
             recipe.prep.forEach((text, i) => add('box-prep', text, i + 1, i + 2, 1, totalCols + 1));
             recipe.ingredients.forEach((text, i) => {
                 const row = prepCount + i + 1;
@@ -1689,7 +1721,7 @@ Rules:
 
         /** Draws the recipe box onto a canvas and returns it */
         function drawBoxCanvas(recipe) {
-            const { cells, columns } = layoutBox(recipe);
+            const { cells, columns, links } = layoutBox(recipe);
             const P = PNG;
             const measure = document.createElement('canvas').getContext('2d');
             measure.font = P.font;
@@ -1772,6 +1804,21 @@ Rules:
                 const startY = y + h / 2 - ((lines.length - 1) * P.lineHeight) / 2;
                 lines.forEach((line, i) => ctx.fillText(line, textX, startY + i * P.lineHeight));
             };
+
+            // Dotted guides from ingredients to their first step
+            ctx.save();
+            ctx.strokeStyle = '#BDBDBD';
+            ctx.setLineDash([2, 4]);
+            ctx.lineCap = 'round';
+            links.forEach(link => {
+                const r = prepCount + link.ingredient - 1;
+                const y = rowTop(r) + rowHeights[r] / 2;
+                ctx.beginPath();
+                ctx.moveTo(colLeft(1), y);
+                ctx.lineTo(colLeft(link.column + 1), y);
+                ctx.stroke();
+            });
+            ctx.restore();
 
             prepLines.forEach((lines, r) => drawCell(left, rowTop(r), boxWidth, rowHeights[r], lines, 'center'));
             ingredientLines.forEach((lines, i) => {
